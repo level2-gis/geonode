@@ -75,7 +75,8 @@ dependencies = [
     "SQLAlchemy==2.0.43",
     "Shapely==2.1.2",
     "mercantile==1.2.1",
-    "numpy==1.26.*",
+    "numpy==1.26.*; platform_system == 'Linux'",
+    "numpy>=2.3,<2.4; platform_system == 'Windows'",
     "Jinja2==3.1.6",
 
     # Apps with packages provided in GeoNode's PPA on Launchpad.
@@ -110,7 +111,7 @@ dependencies = [
     # importer dependencies
     # blocked to <80 to avoid warning during the runtime for with py312 related to the polymorphic model
     "setuptools<83",
-    "pdok-geopackage-validator==0.14.4",
+    "pdok-geopackage-validator==0.14.4; platform_system == 'Linux'",
     "geonode-django-dynamic-model==0.4.0",
     # datetimepicker widget
     "django-bootstrap3-datetimepicker-2==2.8.3",
@@ -128,14 +129,15 @@ dependencies = [
     "pytz==2024.1",
     "requests==2.34.2",
     "timeout-decorator==0.5.0",
-    "pylibmc==1.6.3",
-    "sherlock==0.4.1",
-    "GDAL==3.8.4",
+    "pylibmc==1.6.3; platform_system == 'Linux'",
+    "sherlock==0.4.1; platform_system == 'Linux'",
+    "GDAL==3.8.4; platform_system == 'Linux'",
+    "gdal-wheel==3.13.3; platform_system == 'Windows'",
     "psutil==5.9.8",
     "django-cors-headers==4.9.0",
     "django-user-agents==0.4.0",
     # production
-    "uWSGI==2.0.30",
+    "uWSGI==2.0.30; platform_system == 'Linux'",
     "docker==7.0.0",
     "invoke==2.2.0",
     # tests
@@ -159,7 +161,8 @@ dependencies = [
     "jwcrypto>=1.5.7",
     # dependency for XLSX handler
     "python-calamine==0.6.2",
-    "python-magic==0.4.27",
+    "python-magic==0.4.27; platform_system == 'Linux'",
+    "python-magic-bin==0.4.14; platform_system == 'Windows'",
 ]
 
 [project.optional-dependencies]
@@ -208,3 +211,4 @@ exclude = '''
   | node_modules
 )/
 '''
+
