@@ -740,6 +740,9 @@ def create_dynamic_structure(
             )
 
         _kwargs = {"null": field.get("null", True)}
+        if field.get("primary_key", False):
+            _kwargs["primary_key"] = True
+
         if field["class_name"].endswith("CharField"):
             _kwargs = {**_kwargs, **{"max_length": 255}}
 
