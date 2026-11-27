@@ -830,12 +830,12 @@ class BaseVectorFileHandler(BaseHandler):
                 }
             ]
 
-        # if the layer comes from a DB, the fid column is not included in the schema, but we need to add it as primary key for the dynamic model
+        # ogr2ogr renames the source primary key via -lco FID, so metadata must use the imported name.
         fid_in_schema = any(x["name"] == DEFAULT_PK_COLUMN_NAME for x in layer_schema)
         if not fid_in_schema and layer.GetFIDColumn():
             layer_schema += [
                 {
-                    "name": layer.GetFIDColumn(),
+                    "name": DEFAULT_PK_COLUMN_NAME,
                     "class_name": "django.db.models.BigAutoField",
                     "null": False,
                     "primary_key": True,

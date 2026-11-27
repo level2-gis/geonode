@@ -22,7 +22,7 @@ import uuid
 from celery.canvas import Signature
 from celery import group
 from django.conf import settings
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from mock import MagicMock, patch
 from geonode.upload.api.exceptions import ImportException, UpsertException
@@ -48,6 +48,46 @@ from geonode.resource.registry import dataset_manager
 from geonode.security.registry import permissions_registry
 from geonode.groups.models import GroupProfile
 from geonode.base.models import ResourceBase, Region, Thesaurus, ThesaurusKeyword
+
+
+class TestImportedPrimaryKeySchema(SimpleTestCase):
+    def test_source_primary_key_uses_imported_column_name(self):
+        handler = BaseVectorFileHandler()
+        for source_name in ("id", "objectid", "fid"):
+            with self.subTest(source_name=source_name):
+                layer = MagicMock(spec=ogr.Layer)
+                layer.schema = []
+                layer.GetGeomType.return_value = ogr.wkbNone
+                layer.GetGeometryColumn.return_value = ""
+                layer.GetFIDColumn.return_value = source_name
+
+                fields = handler._define_dynamic_layer_schema(layer)
+
+                self.assertEqual(
+                    fields,
+                    [
+                        {
+                            "name": "fid",
+                            "class_name": "django.db.models.BigAutoField",
+                            "null": False,
+                            "primary_key": True,
+                        }
+                    ],
+                )
+
+    def test_existing_fid_attribute_is_not_duplicated(self):
+        handler = BaseVectorFileHandler()
+        layer = MagicMock(spec=ogr.Layer)
+        layer.schema = [ogr.FieldDefn("fid", ogr.OFTInteger64)]
+        layer.GetGeomType.return_value = ogr.wkbNone
+        layer.GetGeometryColumn.return_value = ""
+        layer.GetFIDColumn.return_value = "id"
+
+        fields = handler._define_dynamic_layer_schema(layer)
+
+        self.assertEqual(len(fields), 1)
+        self.assertEqual(fields[0]["name"], "fid")
+        self.assertFalse(fields[0].get("primary_key", False))
 
 
 class TestBaseVectorFileHandler(TestCase):
