@@ -97,5 +97,4 @@ scripts/spcgeonode/_volume_*
 !hooks/*
 
 .env
-.env_dev
 
