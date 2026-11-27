@@ -27,6 +27,16 @@ import subprocess
 import dj_database_url
 from urllib.parse import urlparse, urljoin
 
+# Windows GDAL configuration for the gdal-wheel distribution.
+if os.name == "nt":
+    import osgeo
+    from pathlib import Path
+
+    gdal_lib_dir = Path(osgeo.__file__).resolve().parent.parent / "gdal_wheel.libs"
+    gdal_dlls = list(gdal_lib_dir.glob("gdal-*.dll"))
+    if gdal_dlls:
+        GDAL_LIBRARY_PATH = str(gdal_dlls[0])
+
 #
 # General Django development settings
 #
@@ -350,7 +360,14 @@ CACHES = {
         "TIMEOUT": 600,
         "OPTIONS": {"MAX_ENTRIES": 10000},
     },
-    "memcached": {"BACKEND": MEMCACHED_BACKEND, "LOCATION": MEMCACHED_LOCATION},
+    "memcached": {
+        "BACKEND": (
+            "django.core.cache.backends.locmem.LocMemCache"
+            if os.name == "nt"
+            else MEMCACHED_BACKEND
+        ),
+        "LOCATION": MEMCACHED_LOCATION,
+    },
     # MEMCACHED EXAMPLE
     # 'default': {
     #     'BACKEND': 'django.core.cache.backends.memcached.PyMemcacheCache',
