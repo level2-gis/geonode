@@ -27,15 +27,20 @@ import subprocess
 import dj_database_url
 from urllib.parse import urlparse, urljoin
 
-# Windows GDAL configuration for the gdal-wheel distribution.
+# Windows GDAL/GEOS configuration for the gdal-wheel distribution.
 if os.name == "nt":
     import osgeo
     from pathlib import Path
 
     gdal_lib_dir = Path(osgeo.__file__).resolve().parent.parent / "gdal_wheel.libs"
+
     gdal_dlls = list(gdal_lib_dir.glob("gdal-*.dll"))
     if gdal_dlls:
         GDAL_LIBRARY_PATH = str(gdal_dlls[0])
+
+    geos_dlls = list(gdal_lib_dir.glob("geos_c-*.dll"))
+    if geos_dlls:
+        GEOS_LIBRARY_PATH = str(geos_dlls[0])
 
 #
 # General Django development settings
