@@ -218,7 +218,7 @@ class LocalAssetHandler(AssetHandlerInterface):
 
             norm_file = os.path.normpath(file)
             relative = norm_file.removeprefix(assets_root)
-            base = os.path.split(relative)[0].lstrip("/")
+            base = os.path.split(relative)[0].lstrip("/\\")
 
             if base_common:
                 if base_common != base:
